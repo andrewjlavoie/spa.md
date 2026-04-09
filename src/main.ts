@@ -12,6 +12,8 @@ import { renderTagIndex, renderTagNotes } from './components/tag-index';
 import type { VaultManifest } from './types';
 import './styles/main.css';
 
+let mermaidGeneration = 0;
+
 async function init(): Promise<void> {
   const app = document.getElementById('app')!;
   app.innerHTML = '<div class="loading">Loading vault...</div>';
@@ -102,7 +104,7 @@ async function init(): Promise<void> {
   });
 
   router.on('tag', '/tags/:tag', (params) => {
-    renderTagNotes(layout.main, decodeURIComponent(params.tag), manifest);
+    renderTagNotes(layout.main, params.tag, manifest);
     clearBacklinks(layout.backlinks);
     renderSidebar(layout.sidebar, manifest.fileTree, '');
     document.title = `#${params.tag} - Vault`;
@@ -153,11 +155,16 @@ async function renderMermaid(container: HTMLElement): Promise<void> {
   const codeBlocks = container.querySelectorAll('code.language-mermaid');
   if (codeBlocks.length === 0) return;
 
+  const gen = ++mermaidGeneration;
+
   const { default: mermaid } = await import('mermaid');
+  if (gen !== mermaidGeneration) return;
+
   const theme = getCurrentTheme() === 'dark' ? 'dark' : 'default';
   mermaid.initialize({ startOnLoad: false, theme });
 
   for (let i = 0; i < codeBlocks.length; i++) {
+    if (gen !== mermaidGeneration) return;
     const block = codeBlocks[i];
     const pre = block.parentElement;
     if (!pre) continue;
@@ -167,6 +174,7 @@ async function renderMermaid(container: HTMLElement): Promise<void> {
 
     try {
       const { svg } = await mermaid.render(id, source);
+      if (gen !== mermaidGeneration) return;
       const wrapper = document.createElement('div');
       wrapper.className = 'mermaid-diagram';
       wrapper.innerHTML = svg;

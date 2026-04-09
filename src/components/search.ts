@@ -1,4 +1,5 @@
 import { search, type SearchResult } from '../services/search-engine';
+import { escapeHtml } from '../utils/escape';
 
 let modal: HTMLElement | null = null;
 let input: HTMLInputElement | null = null;
@@ -110,7 +111,7 @@ function renderResults(results: SearchResult[]): void {
   }
 
   resultsList.innerHTML = results.map((r, i) => `
-    <div class="search-result-item ${i === 0 ? 'selected' : ''}" data-slug="${r.slug}">
+    <div class="search-result-item ${i === 0 ? 'selected' : ''}" data-slug="${escapeHtml(r.slug)}">
       <div class="search-result-title">${escapeHtml(r.title)}</div>
       <div class="search-result-path">${escapeHtml(r.path)}</div>
     </div>
@@ -128,6 +129,3 @@ function renderResults(results: SearchResult[]): void {
   });
 }
 
-function escapeHtml(str: string): string {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}

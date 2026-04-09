@@ -14,6 +14,7 @@ type RouteHandler = (params: Record<string, string>) => void;
 export class Router {
   private routes: RouteDefinition[] = [];
   private handlers = new Map<string, RouteHandler>();
+  private started = false;
 
   on(name: string, pattern: string, handler: RouteHandler): void {
     // Convert pattern like "/note/:slug+" to regex
@@ -37,6 +38,8 @@ export class Router {
   }
 
   start(): void {
+    if (this.started) return;
+    this.started = true;
     window.addEventListener('hashchange', () => this.resolve());
     this.resolve();
   }

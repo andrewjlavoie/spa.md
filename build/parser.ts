@@ -155,7 +155,7 @@ export async function parseMarkdown(content: string, filePath: string, options: 
   const headings = extractHeadings(content);
   const tags = extractTags(body, frontmatter);
   const rawOutlinks = extractOutlinks(body);
-  const wordCount = countWords(content);
+  const wordCount = countWords(body);
   const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 
   // Resolve outlink names to slugs

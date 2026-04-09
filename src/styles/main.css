@@ -912,6 +912,21 @@ mark {
   text-align: center;
 }
 
+.graph-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.local-graph-section {
+  margin-top: 16px;
+}
+
+.local-graph-container {
+  height: 250px;
+  overflow: hidden;
+}
+
 .graph-page-header {
   display: flex;
   align-items: center;

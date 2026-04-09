@@ -1,10 +1,10 @@
 {
-  "name": "obsidian-spa",
+  "name": "spa.md",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "bin": {
-    "obsidian-spa": "./cli.ts"
+    "spa.md": "./cli.ts"
   },
   "scripts": {
     "dev": "npm run build:vault && vite",

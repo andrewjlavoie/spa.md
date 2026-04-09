@@ -1,4 +1,5 @@
 import type { VaultManifest } from '../types';
+import { escapeHtml } from '../utils/escape';
 
 export function renderTagIndex(container: HTMLElement, manifest: VaultManifest): void {
   container.innerHTML = '';
@@ -20,7 +21,7 @@ export function renderTagIndex(container: HTMLElement, manifest: VaultManifest):
     card.href = `#/tags/${encodeURIComponent(tag)}`;
     card.className = 'tag-card';
     card.innerHTML = `
-      <span class="tag-card-name">#${tag}</span>
+      <span class="tag-card-name">#${escapeHtml(tag)}</span>
       <span class="tag-card-count">${slugs.length}</span>
     `;
     grid.appendChild(card);
@@ -61,8 +62,8 @@ export function renderTagNotes(container: HTMLElement, tag: string, manifest: Va
     const link = document.createElement('a');
     link.href = `#/note/${slug}`;
     link.innerHTML = `
-      <span class="tag-note-title">${note.title}</span>
-      <span class="tag-note-path">${note.path}</span>
+      <span class="tag-note-title">${escapeHtml(note.title)}</span>
+      <span class="tag-note-path">${escapeHtml(note.path)}</span>
     `;
     li.appendChild(link);
     list.appendChild(li);

@@ -1,4 +1,5 @@
 import type { NoteData } from '../types';
+import { escapeHtml } from '../utils/escape';
 
 export function renderNote(container: HTMLElement, note: NoteData): void {
   container.innerHTML = '';
@@ -48,14 +49,10 @@ export function renderNotFound(container: HTMLElement, slug: string): void {
   div.className = 'note-not-found';
   div.innerHTML = `
     <h1>Note not found</h1>
-    <p>No note matches the path: <code>${slug}</code></p>
+    <p>No note matches the path: <code>${escapeHtml(slug)}</code></p>
     <a href="#/">Back to home</a>
   `;
   container.appendChild(div);
-}
-
-function escapeHtml(str: string): string {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function renderTags(tags: string[]): HTMLElement | null {

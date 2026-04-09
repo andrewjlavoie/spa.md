@@ -6,7 +6,7 @@ import * as http from 'node:http';
 import { buildVault } from './build/index.ts';
 
 const HELP = `
-  obsidian-spa — Serve an Obsidian vault as a web app
+  spa.md — Serve an Obsidian vault as a web app
 
   Usage:
     npx tsx cli.ts <vault-path> [options]
@@ -41,8 +41,8 @@ function parseArgs(argv: string[]): CliArgs | null {
       process.exit(0);
     } else if (arg === '--port' || arg === '-p') {
       port = parseInt(args[++i], 10);
-      if (isNaN(port)) {
-        console.error('Error: --port requires a number');
+      if (isNaN(port) || port < 1 || port > 65535) {
+        console.error('Error: --port requires a number between 1 and 65535');
         return null;
       }
     } else if (arg === '--open' || arg === '-o') {
@@ -100,6 +100,15 @@ function serve(dir: string, port: number): http.Server {
       filePath = path.join(dir, 'index.html');
     }
 
+    // Security: prevent directory traversal
+    const resolvedDir = path.resolve(dir);
+    const resolvedFile = path.resolve(filePath);
+    if (!resolvedFile.startsWith(resolvedDir + path.sep) && resolvedFile !== resolvedDir) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+
     try {
       const content = fs.readFileSync(filePath);
       const ext = path.extname(filePath);
@@ -155,9 +164,13 @@ async function main(): Promise<void> {
   console.log(`\n  Press Ctrl+C to stop\n`);
 
   if (args.open) {
-    const { exec } = await import('node:child_process');
-    const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start' : 'xdg-open';
-    exec(`${cmd} ${url}`);
+    const { execFile } = await import('node:child_process');
+    if (process.platform === 'win32') {
+      execFile('cmd', ['/c', 'start', url]);
+    } else {
+      const cmd = process.platform === 'darwin' ? 'open' : 'xdg-open';
+      execFile(cmd, [url]);
+    }
   }
 
   // Graceful shutdown

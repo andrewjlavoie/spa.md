@@ -33,6 +33,10 @@ export function renderGraphView(
     onNodeClick?: (slug: string) => void;
   } = {}
 ): void {
+  // Stop any previous simulation to prevent memory leaks
+  const prevSim = (container as any).__graphSim;
+  if (prevSim) prevSim.stop();
+
   container.innerHTML = '';
 
   // Filter for local graph if needed
@@ -98,6 +102,8 @@ export function renderGraphView(
     .force('charge', forceManyBody().strength(-200))
     .force('center', forceCenter(width / 2, height / 2))
     .force('collide', forceCollide().radius(25));
+
+  (container as any).__graphSim = simulation;
 
   // Render edges
   const link = g.append('g')

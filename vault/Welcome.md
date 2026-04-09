@@ -5,7 +5,7 @@ tags: [welcome, overview]
 
 # Welcome to the Vault
 
-This is a demo vault showcasing the Obsidian Vault Viewer SPA. Browse the notes in the sidebar to see various markdown features rendered.
+This is a demo vault showcasing spa.md. Browse the notes in the sidebar to see various markdown features rendered.
 
 ## Getting Started
 

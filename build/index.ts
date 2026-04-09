@@ -46,7 +46,7 @@ export async function buildVault(vaultDir: string, outputDir: string): Promise<v
     }
 
     for (const [name, slugs] of nameToSlugs) {
-      if (name.endsWith(normalizedTarget) || normalizedTarget.endsWith(name)) {
+      if (name === normalizedTarget || name.endsWith('/' + normalizedTarget)) {
         return { slug: slugs[0], exists: true };
       }
     }
@@ -152,6 +152,11 @@ export async function buildVault(vaultDir: string, outputDir: string): Promise<v
     fs.mkdirSync(assetsDir, { recursive: true });
     for (const asset of assets) {
       const dest = path.join(assetsDir, asset.path);
+      const resolvedDest = path.resolve(dest);
+      if (!resolvedDest.startsWith(path.resolve(assetsDir) + path.sep)) {
+        console.warn(`Skipping asset with suspicious path: ${asset.path}`);
+        continue;
+      }
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(asset.absolutePath, dest);
     }
@@ -160,8 +165,9 @@ export async function buildVault(vaultDir: string, outputDir: string): Promise<v
 
   // Write manifest
   const manifestPath = path.join(outputDir, 'vault-manifest.json');
-  fs.writeFileSync(manifestPath, JSON.stringify(manifest));
-  const size = (JSON.stringify(manifest).length / 1024).toFixed(1);
+  const manifestJson = JSON.stringify(manifest);
+  fs.writeFileSync(manifestPath, manifestJson);
+  const size = (manifestJson.length / 1024).toFixed(1);
   console.log(`Wrote manifest (${size} KB) — ${Object.keys(notes).length} notes, ${Object.keys(tags).length} tags, ${graph.edges.length} links`);
 }
 
